@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/vite-env.d.ts","./src/lib/commands.ts","./src/lib/demodata.ts","./src/lib/i18n.ts","./src/lib/spectral.ts","./src/lib/transport.ts","./src/types/api.ts"],"version":"5.9.3"}

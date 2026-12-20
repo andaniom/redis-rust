@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>redis-rust — Emission Rail Workspace</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;family=Public+Sans:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#FACC15",
+            "background-light": "#f8f8f5",
+            "background-dark": "#231f0f",
+          },
+          fontFamily: {
+            "display": ["Public Sans"]
+          },
+          borderRadius: {"DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem"},
+        },
+      },
+    }
+  </script>
+<style>
+    :root {
+      --bg-void: #121417;
+      --bg-rail: #16181D;
+      --bg-elevated: #1A1D22;
+      --border-graphite: #262A33;
+      --ink-ivory: #EAE6DF;
+      --ink-slate: #8A8E96;
+      --spec-stream: #A78BFA;
+      --spec-string: #38BDF8;
+      --spec-set: #34D399;
+      --spec-hash: #FACC15;
+      --spec-zset: #FB923C;
+      --spec-rejson: #F87171;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--bg-void);
+      color: var(--ink-ivory);
+      font-family: 'IBM Plex Sans', 'Public Sans', sans-serif;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .font-mono-tabular {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bg-void { background-color: var(--bg-void); }
+    .bg-rail { background-color: var(--bg-rail); }
+    .bg-elevated { background-color: var(--bg-elevated); }
+    .border-graphite { border-color: var(--border-graphite); }
+    .text-ivory { color: var(--ink-ivory); }
+    .text-slate-muted { color: var(--ink-slate); }
+
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 18;
+      font-size: 16px;
+      line-height: 1;
+      user-select: none;
+    }
+
+    /* Doubled Sodium Yellow Lock Badge */
+    .prod-readonly-badge {
+      border-left: 3px double var(--spec-hash);
+      background-color: rgba(250, 204, 21, 0.08);
+      color: var(--spec-hash);
+    }
+
+    /* Calibrated Connection Rail Tick Axis */
+    .tick-axis {
+      position: relative;
+    }
+    .tick-axis::before {
+      content: '';
+      position: absolute;
+      left: 11px;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background-color: var(--border-graphite);
+    }
+
+    .rail-node-active {
+      border-left: 3px double var(--spec-hash);
+      background-color: rgba(250, 204, 21, 0.06);
+    }
+    .rail-node-scanning {
+      border-left: 2px dashed var(--spec-string);
+    }
+    .rail-node-local {
+      border-left: 2px solid var(--spec-set);
+    }
+    .rail-node-idle {
+      border-left: 2px solid transparent;
+    }
+
+    /* Spectral 2px Hairlines */
+    .spec-hash { border-left: 2px solid var(--spec-hash); }
+    .spec-string { border-left: 2px solid var(--spec-string); }
+    .spec-stream { border-left: 2px solid var(--spec-stream); }
+    .spec-set { border-left: 2px solid var(--spec-set); }
+    .spec-zset { border-left: 2px solid var(--spec-zset); }
+    .spec-rejson { border-left: 2px solid var(--spec-rejson); }
+
+    /* Custom thin scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-void);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2C313C;
+      border-radius: 2px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #3B414F;
+    }
+  </style>
+</head>
+<body class="h-screen w-screen flex flex-col bg-void text-ivory select-none">
+<!-- 1. Top Persistent 40px Environment Safety Header -->
+<header class="h-10 w-full bg-rail border-b border-graphite flex items-center justify-between px-3 shrink-0">
+<!-- Left: Brand + PROD READ-ONLY + Breadcrumb -->
+<div class="flex items-center gap-3 min-w-0">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+<span class="font-display text-sm font-bold tracking-wider text-ivory">redis-rust</span>
+</div>
+<div class="h-4 w-px bg-graphite"></div>
+<!-- Doubled Sodium-Yellow PROD READ-ONLY Badge -->
+<div class="prod-readonly-badge px-2 py-0.5 text-[11px] font-mono-tabular font-semibold tracking-wider flex items-center gap-1.5 rounded-sm">
+<span class="material-symbols-outlined text-[13px]" data-icon="lock">lock</span>
+<span>PROD READ-ONLY</span>
+</div>
+<!-- Connection Breadcrumb -->
+<nav class="flex items-center gap-1.5 text-xs font-mono-tabular text-slate-muted truncate">
+<span class="text-ivory font-medium">prod-checkout-cluster</span>
+<span>/</span>
+<span class="text-ivory">DB 0</span>
+<span>/</span>
+<span class="text-primary font-medium truncate">session:auth:u_88412</span>
+</nav>
+</div>
+<!-- Right: Telemetry Readouts + Icon Actions -->
+<div class="flex items-center gap-4 shrink-0">
+<div class="flex items-center gap-3 text-[11px] font-mono-tabular text-slate-muted">
+<div class="flex items-center gap-1.5 px-2 py-0.5 bg-elevated border border-graphite rounded">
+<span class="w-1.5 h-1.5 rounded-full bg-[#34D399]"></span>
+<span class="text-ivory">SSH :63790</span>
+</div>
+<div class="flex items-center gap-1">
+<span class="text-slate-muted">PING</span>
+<span class="text-[#34D399] font-medium">1.8ms</span>
+</div>
+<div class="flex items-center gap-1">
+<span class="text-slate-muted">MEM</span>
+<span class="text-ivory font-medium">64.2 GB <span class="text-slate-muted">/ 128 GB</span></span>
+</div>
+</div>
+<div class="h-4 w-px bg-graphite"></div>
+<!-- Trailing Icon Actions -->
+<div class="flex items-center gap-1">
+<button class="p-1.5 rounded text-slate-muted hover:text-ivory hover:bg-elevated transition-colors duration-150" title="Interactive CLI">
+<span class="material-symbols-outlined" data-icon="terminal">terminal</span>
+</button>
+<button class="p-1.5 rounded text-slate-muted hover:text-ivory hover:bg-elevated transition-colors duration-150" title="Workspace Settings">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+</button>
+<button class="p-1.5 rounded text-primary bg-elevated border border-graphite transition-colors duration-150" title="Read-Only Lock Active">
+<span class="material-symbols-outlined" data-icon="lock">lock</span>
+</button>
+</div>
+</div>
+</header>
+<!-- 2. Multi-Tab Workspace Bar -->
+<div class="h-9 w-full bg-void border-b border-graphite flex items-center justify-between px-2 shrink-0">
+<div class="flex items-center h-full gap-0.5">
+<!-- Active Tab -->
+<button class="h-full px-3 flex items-center gap-2 bg-elevated border-t-2 border-t-primary border-x border-graphite text-xs font-mono-tabular text-ivory">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+<span>session:auth:u_88412</span>
+<span class="material-symbols-outlined text-[13px] text-slate-muted hover:text-ivory ml-1" data-icon="close">close</span>
+</button>
+<!-- Inactive Tabs -->
+<button class="h-full px-3 flex items-center gap-2 text-xs text-slate-muted hover:text-ivory hover:bg-rail border-r border-graphite transition-colors">
+<span class="material-symbols-outlined text-[14px]" data-icon="monitoring">monitoring</span>
+<span>Server Status</span>
+</button>
+<button class="h-full px-3 flex items-center gap-2 text-xs text-slate-muted hover:text-ivory hover:bg-rail border-r border-graphite transition-colors">
+<span class="material-symbols-outlined text-[14px] text-[#FB923C]" data-icon="speed">speed</span>
+<span>SlowLog <span class="font-mono-tabular text-[11px] px-1 py-0.2 bg-elevated rounded text-[#FB923C]">(3)</span></span>
+</button>
+<button class="h-full px-3 flex items-center gap-2 text-xs text-slate-muted hover:text-ivory hover:bg-rail border-r border-graphite transition-colors">
+<span class="material-symbols-outlined text-[14px]" data-icon="terminal">terminal</span>
+<span>CLI</span>
+</button>
+</div>
+<div class="flex items-center gap-2 text-[11px] font-mono-tabular text-slate-muted pr-2">
+<span>RESP3</span>
+<span class="text-graphite">|</span>
+<span>TLS 1.3</span>
+</div>
+</div>
+<!-- Main 3-Pane Workspace -->
+<div class="flex-1 flex min-h-0 w-full overflow-hidden">
+<!-- 3. Left 248px Calibrated Connection Rail -->
+<aside class="w-[248px] h-full bg-rail border-r border-graphite flex flex-col justify-between shrink-0">
+<div class="flex flex-col min-h-0 flex-1">
+<!-- Rail Header -->
+<div class="px-3 pt-3 pb-2 flex items-center justify-between">
+<span class="text-[11px] font-semibold tracking-widest text-slate-muted">CONNECTIONS</span>
+<span class="text-[10px] font-mono-tabular text-slate-muted">4 NODES</span>
+</div>
+<!-- Search Filter + New Connection -->
+<div class="px-3 pb-3 space-y-2 border-b border-graphite">
+<div class="relative">
+<span class="material-symbols-outlined absolute left-2 top-1/2 -translate-y-1/2 text-slate-muted text-[14px]" data-icon="search">search</span>
+<input class="w-full h-7 pl-7 pr-2 bg-void border border-graphite rounded text-xs text-ivory placeholder-[#8A8E96] focus:outline-none focus:border-primary" placeholder="Filter connections..." type="text"/>
+</div>
+<button class="w-full h-7 bg-elevated hover:bg-[#22262E] border border-graphite rounded text-xs font-medium text-ivory flex items-center justify-center gap-1.5 transition-colors">
+<span class="material-symbols-outlined text-[14px] text-primary" data-icon="add">add</span>
+<span>New Connection</span>
+</button>
+</div>
+<!-- Calibrated Connection List -->
+<div class="flex-1 overflow-y-auto py-2">
+<!-- Group: Production -->
+<div class="px-3 py-1 text-[10px] font-semibold tracking-wider text-slate-muted uppercase">Production</div>
+<div class="tick-axis pl-3 pr-2 space-y-0.5 mb-3">
+<!-- Active: Doubled Yellow Line -->
+<div class="rail-node-active pl-3 pr-2 py-2 rounded-r cursor-pointer">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5 min-w-0">
+<span class="material-symbols-outlined text-[14px] text-primary" data-icon="dns">dns</span>
+<span class="text-xs font-medium text-ivory truncate">prod-checkout-cluster</span>
+</div>
+<span class="text-[10px] font-mono-tabular text-primary">RO</span>
+</div>
+<div class="mt-1 flex items-center justify-between text-[10px] font-mono-tabular text-slate-muted">
+<span>10.42.0.18:6379</span>
+<span class="text-[#34D399]">1.8ms</span>
+</div>
+</div>
+<!-- Analytics Replica -->
+<div class="rail-node-idle pl-3 pr-2 py-2 rounded-r cursor-pointer hover:bg-elevated transition-colors">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5 min-w-0">
+<span class="material-symbols-outlined text-[14px] text-slate-muted" data-icon="storage">storage</span>
+<span class="text-xs text-slate-muted truncate">analytics-replica</span>
+</div>
+<span class="text-[10px] font-mono-tabular text-slate-muted">IDLE</span>
+</div>
+<div class="mt-1 flex items-center justify-between text-[10px] font-mono-tabular text-slate-muted">
+<span>10.42.1.90:6379</span>
+<span>--</span>
+</div>
+</div>
+</div>
+<!-- Group: Staging & Local -->
+<div class="px-3 py-1 text-[10px] font-semibold tracking-wider text-slate-muted uppercase">Staging &amp; Local</div>
+<div class="tick-axis pl-3 pr-2 space-y-0.5">
+<!-- Scanning: Dashed Cyan Line -->
+<div class="rail-node-scanning pl-3 pr-2 py-2 rounded-r cursor-pointer hover:bg-elevated transition-colors">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5 min-w-0">
+<span class="material-symbols-outlined text-[14px] text-[#38BDF8]" data-icon="cloud_queue">cloud_queue</span>
+<span class="text-xs text-ivory truncate">staging-cache</span>
+</div>
+<span class="text-[10px] font-mono-tabular text-[#38BDF8]">SCAN</span>
+</div>
+<div class="mt-1 flex items-center justify-between text-[10px] font-mono-tabular text-slate-muted">
+<span>172.16.4.12:6379</span>
+<span>14.2ms</span>
+</div>
+</div>
+<!-- Local: Solid Emerald Line -->
+<div class="rail-node-local pl-3 pr-2 py-2 rounded-r cursor-pointer hover:bg-elevated transition-colors">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5 min-w-0">
+<span class="material-symbols-outlined text-[14px] text-[#34D399]" data-icon="terminal">terminal</span>
+<span class="text-xs text-ivory truncate">local-docker</span>
+</div>
+<span class="text-[10px] font-mono-tabular text-[#34D399]">RW</span>
+</div>
+<div class="mt-1 flex items-center justify-between text-[10px] font-mono-tabular text-slate-muted">
+<span>127.0.0.1:6379</span>
+<span>0.2ms</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Rail Footer Tabs -->
+<div class="border-t border-graphite p-2 flex items-center justify-between gap-1 bg-rail">
+<button class="flex-1 h-7 px-2 rounded text-xs text-slate-muted hover:text-ivory hover:bg-elevated flex items-center justify-center gap-1.5 transition-colors">
+<span class="material-symbols-outlined text-[14px]" data-icon="monitoring">monitoring</span>
+<span>Diagnostics</span>
+</button>
+<button class="flex-1 h-7 px-2 rounded text-xs text-slate-muted hover:text-ivory hover:bg-elevated flex items-center justify-center gap-1.5 transition-colors">
+<span class="material-symbols-outlined text-[14px]" data-icon="tune">tune</span>
+<span>Settings</span>
+</button>
+</div>
+</aside>
+<!-- 4. Middle 316px Key Explorer Pane -->
+<section class="w-[316px] h-full bg-void border-r border-graphite flex flex-col shrink-0">
+<!-- SCAN Pattern Bar -->
+<div class="p-2.5 border-b border-graphite space-y-2 bg-rail">
+<div class="flex items-center gap-1.5">
+<div class="relative flex-1">
+<span class="absolute left-2 top-1/2 -translate-y-1/2 text-[10px] font-mono-tabular text-primary font-semibold">SCAN</span>
+<input class="w-full h-7 pl-11 pr-2 bg-void border border-graphite rounded text-xs font-mono-tabular text-ivory focus:outline-none focus:border-primary" type="text" value="session:auth:*"/>
+</div>
+<button class="h-7 w-7 bg-elevated hover:bg-[#22262E] border border-graphite rounded flex items-center justify-center text-slate-muted hover:text-ivory" title="Refresh SCAN">
+<span class="material-symbols-outlined text-[15px]" data-icon="refresh">refresh</span>
+</button>
+</div>
+<!-- Loaded Count, Tree/List Toggle, Delimiter -->
+<div class="flex items-center justify-between text-[11px] font-mono-tabular text-slate-muted">
+<span>Loaded <span class="text-ivory font-medium">1,240</span> / 48,920</span>
+<div class="flex items-center gap-1.5">
+<span class="px-1.5 py-0.5 bg-elevated border border-graphite rounded text-[10px]">delim: <span class="text-ivory">:</span></span>
+<div class="flex items-center bg-void border border-graphite rounded overflow-hidden">
+<button class="px-1.5 py-0.5 bg-elevated text-ivory text-[10px]">Tree</button>
+<button class="px-1.5 py-0.5 text-slate-muted hover:text-ivory text-[10px]">List</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Hierarchical Key Rows -->
+<div class="flex-1 overflow-y-auto divide-y divide-[#1D2027]">
+<!-- Folder Row -->
+<div class="px-2.5 py-1.5 flex items-center justify-between bg-rail text-xs cursor-pointer hover:bg-elevated">
+<div class="flex items-center gap-1.5 min-w-0">
+<span class="material-symbols-outlined text-[14px] text-slate-muted" data-icon="expand_more">expand_more</span>
+<span class="material-symbols-outlined text-[14px] text-primary" data-icon="folder_open">folder_open</span>
+<span class="font-mono-tabular text-ivory truncate">session:auth</span>
+</div>
+<span class="text-[10px] font-mono-tabular text-slate-muted">1,240</span>
+</div>
+<!-- Active Key Row: Hash (Yellow) -->
+<div class="spec-hash bg-elevated px-3 py-2 flex items-center justify-between cursor-pointer">
+<div class="flex items-center gap-2 min-w-0">
+<span class="text-[10px] font-mono-tabular font-semibold text-primary w-8 shrink-0">HASH</span>
+<span class="text-xs font-mono-tabular text-ivory truncate">session:auth:u_88412</span>
+</div>
+<span class="text-[11px] font-mono-tabular text-slate-muted shrink-0 ml-2">14m 22s</span>
+</div>
+<!-- String Key Row (Cyan) -->
+<div class="spec-string px-3 py-2 flex items-center justify-between cursor-pointer hover:bg-rail transition-colors">
+<div class="flex items-center gap-2 min-w-0">
+<span class="text-[10px] font-mono-tabular font-semibold text-[#38BDF8] w-8 shrink-0">STR</span>
+<span class="text-xs font-mono-tabular text-ivory truncate">session:auth:u_88419:tok</span>
+</div>
+<span class="text-[11px] font-mono-tabular text-slate-muted shrink-0 ml-2">59m 04s</span>
+</div>
+<!-- Stream Key Row (Violet) -->
+<div class="spec-stream px-3 py-2 flex items-center justify-between cursor-pointer hover:bg-rail transition-colors">
+<div class="flex items-center gap-2 min-w-0">
+<span class="text-[10px] font-mono-tabular font-semibold text-[#A78BFA] w-8 shrink-0">STRM</span>
+<span class="text-xs font-mono-tabular text-ivory truncate">session:auth:audit_log</span>
+</div>
+<span class="text-[11px] font-mono-tabular text-slate-muted shrink-0 ml-2">∞</span>
+</div>
+<!-- Set Key Row (Emerald) -->
+<div class="spec-set px-3 py-2 flex items-center justify-between cursor-pointer hover:bg-rail transition-colors">
+<div class="flex items-center gap-2 min-w-0">
+<span class="text-[10px] font-mono-tabular font-semibold text-[#34D399] w-8 shrink-0">SET</span>
+<span class="text-xs font-mono-tabular text-ivory truncate">session:auth:active_ips</span>
+</div>
+<span class="text-[11px] font-mono-tabular text-slate-muted shrink-0 ml-2">02h 11m</span>
+</div>
+<!-- ZSet Key Row (Orange) -->
+<div class="spec-zset px-3 py-2 flex items-center justify-between cursor-pointer hover:bg-rail transition-colors">
+<div class="flex items-center gap-2 min-w-0">
+<span class="text-[10px] font-mono-tabular font-semibold text-[#FB923C] w-8 shrink-0">ZSET</span>
+<span class="text-xs font-mono-tabular text-ivory truncate">session:auth:rate_limit</span>
+</div>
+<span class="text-[11px] font-mono-tabular text-slate-muted shrink-0 ml-2">00m 48s</span>
+</div>
+<!-- ReJSON Key Row (Red) -->
+<div class="spec-rejson px-3 py-2 flex items-center justify-between cursor-pointer hover:bg-rail transition-colors">
+<div class="flex items-center gap-2 min-w-0">
+<span class="text-[10px] font-mono-tabular font-semibold text-[#F87171] w-8 shrink-0">JSON</span>
+<span class="text-xs font-mono-tabular text-ivory truncate">session:auth:u_88425:cfg</span>
+</div>
+<span class="text-[11px] font-mono-tabular text-slate-muted shrink-0 ml-2">23h 59m</span>
+</div>
+<!-- Additional Hash Row -->
+<div class="spec-hash px-3 py-2 flex items-center justify-between cursor-pointer hover:bg-rail transition-colors">
+<div class="flex items-center gap-2 min-w-0">
+<span class="text-[10px] font-mono-tabular font-semibold text-primary w-8 shrink-0">HASH</span>
+<span class="text-xs font-mono-tabular text-ivory truncate">session:auth:u_88430</span>
+</div>
+<span class="text-[11px] font-mono-tabular text-slate-muted shrink-0 ml-2">11m 05s</span>
+</div>
+<!-- Additional String Row -->
+<div class="spec-string px-3 py-2 flex items-center justify-between cursor-pointer hover:bg-rail transition-colors">
+<div class="flex items-center gap-2 min-w-0">
+<span class="text-[10px] font-mono-tabular font-semibold text-[#38BDF8] w-8 shrink-0">STR</span>
+<span class="text-xs font-mono-tabular text-ivory truncate">session:auth:u_88431:csrf</span>
+</div>
+<span class="text-[11px] font-mono-tabular text-slate-muted shrink-0 ml-2">04m 19s</span>
+</div>
+</div>
+</section>
+<!-- 5. Right Main Inspector + Split Bottom Diagnostics Drawer -->
+<main class="flex-1 h-full flex flex-col min-w-0 bg-void">
+<!-- Upper Inspector Area -->
+<div class="flex-1 flex flex-col min-h-0 overflow-hidden">
+<!-- Key Title Header & Metadata Cells -->
+<div class="px-4 py-3 bg-rail border-b border-graphite flex items-center justify-between gap-4 shrink-0">
+<div class="flex items-center gap-2.5 min-w-0">
+<span class="px-1.5 py-0.5 text-[10px] font-mono-tabular font-semibold bg-elevated border border-primary text-primary rounded">HASH</span>
+<h1 class="text-sm font-mono-tabular font-semibold text-ivory truncate">session:auth:u_88412</h1>
+</div>
+<div class="flex items-center gap-2 shrink-0 text-[11px] font-mono-tabular">
+<div class="px-2.5 py-1 bg-elevated border border-graphite rounded flex items-center gap-1.5">
+<span class="text-slate-muted">FIELDS</span>
+<span class="text-ivory font-medium">8</span>
+</div>
+<div class="px-2.5 py-1 bg-elevated border border-graphite rounded flex items-center gap-1.5">
+<span class="text-slate-muted">TTL</span>
+<span class="text-primary font-medium">862s</span>
+</div>
+<div class="px-2.5 py-1 bg-elevated border border-graphite rounded flex items-center gap-1.5">
+<span class="text-slate-muted">SIZE</span>
+<span class="text-ivory font-medium">942 B</span>
+</div>
+<div class="px-2.5 py-1 bg-elevated border border-graphite rounded flex items-center gap-1.5">
+<span class="text-slate-muted">ENC</span>
+<span class="text-[#38BDF8] font-medium">listpack</span>
+</div>
+</div>
+</div>
+<!-- Inline Decoder Pipeline Ribbon -->
+<div class="px-4 py-2 bg-void border-b border-graphite flex items-center justify-between shrink-0">
+<div class="flex items-center gap-2 text-xs font-mono-tabular">
+<span class="text-[10px] uppercase tracking-wider text-slate-muted mr-1">Decoder</span>
+<span class="px-2 py-0.5 bg-elevated border border-graphite rounded text-ivory">Raw Bytes <span class="text-slate-muted">942 B</span></span>
+<span class="material-symbols-outlined text-[14px] text-slate-muted" data-icon="arrow_forward">arrow_forward</span>
+<span class="px-2 py-0.5 bg-elevated border border-[#38BDF8] text-[#38BDF8] rounded">Gzip Decompress</span>
+<span class="material-symbols-outlined text-[14px] text-slate-muted" data-icon="arrow_forward">arrow_forward</span>
+<span class="px-2 py-0.5 bg-elevated border border-primary text-primary rounded">JSON Format</span>
+</div>
+<div class="flex items-center gap-1.5">
+<button class="px-2 py-1 text-[11px] bg-elevated hover:bg-[#22262E] border border-graphite rounded text-ivory flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]" data-icon="content_copy">content_copy</span>
+<span>Copy JSON</span>
+</button>
+</div>
+</div>
+<!-- Crisp Dark JSON/Hash Viewer -->
+<div class="flex-1 overflow-y-auto p-4 font-mono-tabular text-xs leading-6 bg-void">
+<div class="bg-rail border border-graphite rounded p-4">
+<div class="text-slate-muted">{</div>
+<div class="pl-4">
+<span class="text-[#38BDF8]">"user_id"</span><span class="text-slate-muted">: </span><span class="text-ivory">"u_88412"</span><span class="text-slate-muted">,</span>
+</div>
+<div class="pl-4">
+<span class="text-[#38BDF8]">"session_token"</span><span class="text-slate-muted">: </span><span class="text-ivory">"eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.prod_checkout"</span><span class="text-slate-muted">,</span>
+</div>
+<div class="pl-4">
+<span class="text-[#38BDF8]">"auth_tier"</span><span class="text-slate-muted">: </span><span class="text-[#34D399]">"mfa_verified"</span><span class="text-slate-muted">,</span>
+</div>
+<div class="pl-4">
+<span class="text-[#38BDF8]">"issued_at"</span><span class="text-slate-muted">: </span><span class="text-primary">1739981042</span><span class="text-slate-muted">,</span>
+</div>
+<div class="pl-4">
+<span class="text-[#38BDF8]">"ip_address"</span><span class="text-slate-muted">: </span><span class="text-ivory">"198.51.100.42"</span><span class="text-slate-muted">,</span>
+</div>
+<div class="pl-4">
+<span class="text-[#38BDF8]">"cart_items"</span><span class="text-slate-muted">: </span><span class="text-primary">4</span><span class="text-slate-muted">,</span>
+</div>
+<div class="pl-4">
+<span class="text-[#38BDF8]">"read_only_guard"</span><span class="text-slate-muted">: </span><span class="text-[#A78BFA]">true</span><span class="text-slate-muted">,</span>
+</div>
+<div class="pl-4">
+<span class="text-[#38BDF8]">"scopes"</span><span class="text-slate-muted">: [</span><span class="text-ivory">"checkout:read"</span><span class="text-slate-muted">, </span><span class="text-ivory">"profile:read"</span><span class="text-slate-muted">]</span>
+</div>
+<div class="text-slate-muted">}</div>
+</div>
+</div>
+</div>
+<!-- Split Bottom Diagnostics Drawer -->
+<div class="h-44 border-t border-graphite bg-rail flex flex-col shrink-0">
+<!-- Drawer Tabs -->
+<div class="h-8 border-b border-graphite px-3 flex items-center justify-between bg-rail shrink-0">
+<div class="flex items-center h-full gap-1">
+<button class="h-full px-2.5 text-xs font-medium text-ivory border-b-2 border-primary flex items-center gap-1.5">
+<span>Interactive CLI</span>
+</button>
+<button class="h-full px-2.5 text-xs text-slate-muted hover:text-ivory flex items-center gap-1.5">
+<span>Command Log</span>
+</button>
+<button class="h-full px-2.5 text-xs text-slate-muted hover:text-ivory flex items-center gap-1.5">
+<span>SlowLog</span>
+<span class="text-[10px] font-mono-tabular px-1 bg-elevated rounded text-[#FB923C]">3</span>
+</button>
+<button class="h-full px-2.5 text-xs text-slate-muted hover:text-ivory flex items-center gap-1.5">
+<span>Memory Analysis</span>
+</button>
+<button class="h-full px-2.5 text-xs text-slate-muted hover:text-ivory flex items-center gap-1.5">
+<span>HotKeys</span>
+</button>
+</div>
+<span class="text-[10px] font-mono-tabular text-slate-muted">READ-ONLY SAFE MODE</span>
+</div>
+<!-- CLI Output & Prompt -->
+<div class="flex-1 p-3 font-mono-tabular text-xs overflow-y-auto space-y-1 bg-void">
+<div class="text-slate-muted">
+<span class="text-primary">prod-checkout-cluster:0&gt;</span> HGETALL session:auth:u_88412
+          </div>
+<div class="text-ivory pl-2">1) "user_id"  2) "u_88412"  3) "auth_tier"  4) "mfa_verified"  <span class="text-slate-muted">(942 bytes, 1.8ms)</span></div>
+<div class="flex items-center gap-2 pt-1">
+<span class="text-primary">prod-checkout-cluster:0&gt;</span>
+<input class="flex-1 bg-transparent border-none p-0 text-xs font-mono-tabular text-ivory placeholder-[#8A8E96] focus:ring-0 focus:outline-none" placeholder="Type Redis command (writes blocked in PROD READ-ONLY)..." type="text"/>
+</div>
+</div>
+</div>
+</main>
+</div>
+</body></html>

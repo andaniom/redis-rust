@@ -1,0 +1,20 @@
+# Rust / Cargo
+/target/
+
+# Node / Vite
+/apps/web/node_modules/
+/apps/web/dist/
+
+# Desktop build artifacts
+/dist-mac/
+
+# macOS / Editor
+.DS_Store
+*.log
+
+# Impeccable runtime artifacts (keep PRODUCT.md, DESIGN.md, .impeccable/surfaces/)
+/.impeccable/questions/
+/.impeccable/mocks/
+/.impeccable/review/
+/.impeccable/hook.cache.json
+/.impeccable/config.local.json

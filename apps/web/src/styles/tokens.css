@@ -1,0 +1,151 @@
+:root {
+  /* Charcoal Continuum */
+  --bg-void: #121417;
+  --bg-rail: #16181d;
+  --bg-elevated: #1a1d22;
+  --bg-input: #0e1013;
+  --bg-header: #14161a;
+  --bg-tabbar: #101215;
+  --bg-hover: #1e222a;
+  --bg-selected: #1f232b;
+  --bg-prod-tint: rgba(250, 204, 21, 0.065);
+  --bg-staging-tint: rgba(251, 146, 60, 0.065);
+  --bg-local-tint: rgba(52, 211, 153, 0.065);
+  --bg-danger-tint: rgba(248, 113, 113, 0.09);
+
+  /* Ink & Contrast (all >= 4.5:1 on charcoal) */
+  --ink-primary: #eae6df;
+  --ink-secondary: #9ca3af;
+  --ink-muted: #8a8e96;
+  --ink-dim: #757b86;
+
+  /* Structural Rules */
+  --border-graphite: #262a33;
+  --border-subtle: #1e2128;
+  --border-input: #2a2e37;
+  --border-focus: #38bdf8;
+
+  /* 7 Spectral Emission Hairlines */
+  --spec-violet: #a78bfa; /* 405nm STM */
+  --spec-indigo: #818cf8; /* 436nm VEC / ARR */
+  --spec-cyan: #38bdf8;   /* 486nm STR / SCAN */
+  --spec-green: #34d399;  /* 546nm SET / TS / LOCAL */
+  --spec-yellow: #facc15; /* 589nm HSH / PROD READ-ONLY */
+  --spec-orange: #fb923c; /* 615nm ZST / STAGING */
+  --spec-red: #f87171;    /* 656nm JSN / CRITICAL / DELETE */
+
+  /* Typography */
+  --font-ui: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+  --font-rank: 'Space Grotesk', 'IBM Plex Sans', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Geometry */
+  --radius-xs: 2px;
+  --radius-sm: 3px;
+  --radius-md: 4px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background-color: var(--bg-void);
+  color: var(--ink-primary);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  caret-color: var(--spec-yellow);
+}
+
+::selection {
+  background: rgba(56, 189, 248, 0.24);
+  color: var(--ink-primary);
+}
+
+/* Browser Surface Controls — never white defaults */
+input,
+select,
+textarea {
+  background-color: var(--bg-input);
+  color: var(--ink-primary);
+  border: 1px solid var(--border-input);
+  border-radius: var(--radius-xs);
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+  outline: none;
+  transition: border-color 120ms ease;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--ink-muted);
+  opacity: 0.85;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--border-focus);
+}
+
+input[type='checkbox'] {
+  accent-color: var(--spec-yellow);
+  width: 14px;
+  height: 14px;
+  cursor: pointer;
+}
+
+button {
+  font-family: var(--font-ui);
+  color: var(--ink-primary);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+button:focus-visible,
+[tabindex]:focus-visible {
+  outline: 1px solid var(--spec-cyan);
+  outline-offset: -1px;
+}
+
+/* Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2b303a;
+  border-radius: 2px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #3d4452;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.rank-heading {
+  font-family: var(--font-rank);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
